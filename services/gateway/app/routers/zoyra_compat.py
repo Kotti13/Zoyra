@@ -145,10 +145,19 @@ async def _serve(request: Request, vid: str, kind: str) -> StreamingResponse:
             raise GatewayError(404, "not_found", "No video for that track.")
         return media
 
+    # Cached URL expired / revoked (403, 404, 410), a 5xx from the media host, or the host unreachable: look the URL up
+    # again once instead of failing the request (the app's player would otherwise skip the song).
     info = await stream_info(request, vid)
-    res = await _open_media(pick(info)["url"], rng)
-    if res.status_code in (403, 404, 410):  # cached URL expired or was revoked: look it up again once
-        await _close(res)
+    try:
+        res = await _open_media(pick(info)["url"], rng)
+        retry = res.status_code in (403, 404, 410) or res.status_code >= 500
+    except GatewayError as e:
+        if e.status not in (502, 504):
+            raise
+        res, retry = None, True
+    if retry:
+        if res is not None:
+            await _close(res)
         info = await stream_info(request, vid, fresh=True)
         res = await _open_media(pick(info)["url"], rng)
     if res.status_code >= 400 and res.status_code != 416:
