@@ -47,6 +47,14 @@ const SESSION_MAX = 100;
 /** Similar songs added when the queue runs out ("Autoplay similar"). */
 const AUTOPLAY_COUNT = 15;
 
+/**
+ * Most songs handed to the native playlist at once. Lists like Recent (500 rows) or long search results used to
+ * create hundreds of ExoPlayer/AVPlayer items; that exhausted memory (app closing) and any one failing remote
+ * stream made the player auto-skip to the next item (picked song replaced by another).
+ */
+const QUEUE_WINDOW_BEFORE = 5;
+const QUEUE_WINDOW_AFTER = 44;
+
 type PlayerState = {
   /** Current track (null until something is played). */
   track: CatalogTrack | null;
@@ -783,21 +791,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         showNotice(reason);
         return { played: 0, skipped: input.length, reason };
       }
-      let tracks = all;
-      let start = Math.max(0, all.indexOf(chosen));
+      // Drop duplicate ids (history repeats songs) and keep a window around the tapped song.
+      const seenIds = new Set<string>();
+      const unique = all.filter((t) => (seenIds.has(t.id) ? false : (seenIds.add(t.id), true)));
+      const at = Math.max(0, unique.findIndex((t) => t.id === chosen.id));
+      const from = Math.max(0, at - QUEUE_WINDOW_BEFORE);
+      let tracks = unique.slice(from, at + QUEUE_WINDOW_AFTER + 1);
+      let start = at - from;
       let skipped = 0;
-      const blocked = streamBlockedReason(all.length > 1);
+      const blocked = streamBlockedReason(tracks.length > 1);
       if (blocked) {
         // Offline or Wi-Fi-only on mobile data: only downloaded/device songs can play.
-        tracks = all.filter(playableOffline);
-        skipped = all.length - tracks.length;
+        const wantedId = tracks[start].id;
+        tracks = unique.filter(playableOffline).slice(0, QUEUE_WINDOW_AFTER + QUEUE_WINDOW_BEFORE + 1);
+        skipped = unique.length - tracks.length;
         if (!tracks.length) {
           const reason = blocked;
           showNotice(reason);
           return { played: 0, skipped, reason };
         }
-        const wanted = all[start];
-        start = Math.max(0, tracks.findIndex((t) => t.id === wanted.id));
+        start = Math.max(0, tracks.findIndex((t) => t.id === wantedId));
       }
       hideMetaRef.current = Boolean(opts?.hideMetadata);
       setContext(ctx ?? null);
