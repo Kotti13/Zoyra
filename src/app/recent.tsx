@@ -36,13 +36,13 @@ export default function Recent() {
 
   const history = useAsync(async () => {
     if (!user) return [] as Play[];
-    let q = supabase.from('play_history').select('id, track, played_at').eq('user_id', user.id).order('played_at', { ascending: false }).limit(500);
+    let q = supabase.from('play_history').select('id, track, played_at').eq('user_id', user.id).order('played_at', { ascending: false }).limit(200);
     const since = sinceFor(range);
     if (since) q = q.gte('played_at', since);
     const { data, error } = await q;
     if (error) throw new Error(error.message);
     return (data ?? []) as Play[];
-  }, [user?.id, range], 'app/recent:37');
+  }, [user?.id, range], { id: `app/recent:${user?.id ?? 'guest'}:${range}`, persist: true });
 
   // New plays (from this or another device) show up live.
   useEffect(() => {
