@@ -75,10 +75,10 @@ def clean_stream(d: Any) -> dict | None:
     }
 
 
-async def sidecar(request: Request, path: str, **params: str) -> Any:
+async def sidecar(request: Request, path: str, *, retries: int = 0, **params: str) -> Any:
     s = request.app.state.settings
     headers = {"X-Internal-Token": s.newpipe_token} if s.newpipe_token else None
-    res = await request.app.state.upstream.request("newpipe", "GET", f"{s.newpipe_base.rstrip('/')}/{path}", params=params, headers=headers, retries=0)
+    res = await request.app.state.upstream.request("newpipe", "GET", f"{s.newpipe_base.rstrip('/')}/{path}", params=params, headers=headers, retries=retries)
     try:
         data = res.json()
     except ValueError:
@@ -249,7 +249,7 @@ async def stream_info(request: Request, vid: str, *, fresh: bool = False) -> dic
         await cache.delete(key)
 
     async def load():
-        clean = clean_stream(await sidecar(request, "stream", id=vid))
+        clean = clean_stream(await sidecar(request, "stream", retries=2, id=vid))  # YouTube lookups flake now and then: retry, a failure here becomes a skipped song in the app
         if not clean:
             raise GatewayError(404, "not_found", "No playable audio for that video.")
         return clean

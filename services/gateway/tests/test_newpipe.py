@@ -134,6 +134,32 @@ def test_api_stream_refreshes_expired_url_once():
     assert r.status_code == 200 and r.content == b"ok"
 
 
+@respx.mock
+def test_api_stream_retries_on_media_5xx():
+    respx.get(f"{BASE}/stream").mock(return_value=httpx.Response(200, json=STREAM))
+    respx.get(MEDIA).mock(side_effect=[httpx.Response(503), httpx.Response(200, content=b"ok", headers={"content-type": "audio/mp4"})])
+    with api_client() as c:
+        r = c.get("/api/stream/dQw4w9WgXcQ", params={"key": "k1"})
+    assert r.status_code == 200 and r.content == b"ok"
+
+
+@respx.mock
+def test_api_stream_retries_when_media_host_unreachable():
+    respx.get(f"{BASE}/stream").mock(return_value=httpx.Response(200, json=STREAM))
+    respx.get(MEDIA).mock(side_effect=[httpx.ConnectError("boom"), httpx.Response(200, content=b"ok", headers={"content-type": "audio/mp4"})])
+    with api_client() as c:
+        r = c.get("/api/stream/dQw4w9WgXcQ", params={"key": "k1"})
+    assert r.status_code == 200 and r.content == b"ok"
+
+
+@respx.mock
+def test_stream_lookup_retries_flaky_sidecar():
+    route = respx.get(f"{BASE}/stream").mock(side_effect=[httpx.Response(502), httpx.Response(200, json=STREAM)])
+    with api_client(upstream_backoff=0.0) as c:
+        r = c.get("/api/song/dQw4w9WgXcQ", params={"key": "k1"})
+    assert r.status_code == 200 and route.call_count == 2
+
+
 def test_lrc_lines_parse_and_sort():
     from app.routers.zoyra_compat import lrc_lines
 

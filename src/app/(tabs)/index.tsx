@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 
 import { Art, Cover, EmptyState, ErrorState, Glass, Gradient, Icon, IconButton, Loading, Row, Screen, Sticker, T, Tap, Toast, useAsync, SignInBanner, useFocusEffectAfterTransition, AppleTitle, Shelf, ShelfCard, ShelfHeader as H2, AppleTrackList, APPLE, IconBadge } from '../../components';
+import { audioCache } from '../../lib/audio-cache';
 import { loadHub } from '../../lib/live';
 import { useConnection } from '../../lib/network';
 import { isZoyraId, zoyra, zoyraEnabled } from '../../lib/zoyra-api';
@@ -402,6 +403,12 @@ export default function Home() {
   // Content controls: hidden songs/artists and (kid-safe) explicit songs never show on Home.
   const trendingList = trending.data ? hideFilter(trending.data) : undefined;
   const shortcutList = shortcuts.data ? hideFilter(shortcuts.data.tracks) : [];
+  // Keep the Recently played songs on the device in the background: tapping one then plays instantly from the file.
+  const recentKey = shortcuts.data?.recent ? shortcutList.map((t) => t.id).join(',') : '';
+  useEffect(() => {
+    if (recentKey) void audioCache.warm(shortcutList);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recentKey]);
   const heroSingle = heroTrack ? posterText(heroTrack.title, heroTrack.artist.name) : undefined;
   const hero = heroAlbum
     ? { kind: 'album' as const, id: heroAlbum.id, title: heroAlbum.title, artist: heroAlbum.artist.name, artwork: heroAlbum.artwork, releaseDate: heroAlbum.releaseDate, plays: heroAlbum.plays, open: () => router.push({ pathname: '/album', params: { id: heroAlbum.id } }) }

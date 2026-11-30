@@ -5,6 +5,7 @@ import { View } from 'react-native';
 
 import { Button, Glass, Icon, ListRow, Loading, Row, Screen, ScreenHeader, T, Toast } from '../components';
 import { SectionLabel } from '../components/settings-ui';
+import { audioCache } from '../lib/audio-cache';
 import { downloads, formatBytes } from '../lib/downloads';
 import { useDownloads } from '../state/downloads';
 import { colors } from '../theme/tokens';
@@ -52,6 +53,7 @@ export default function Cache() {
     setNote(undefined);
     try {
       const before = measure();
+      audioCache.clear(); // songs kept for instant replay (downloads are separate and stay)
       const [disk, memory] = await Promise.all([Image.clearDiskCache(), Image.clearMemoryCache()]);
       const after = measure();
       setSizes(after);

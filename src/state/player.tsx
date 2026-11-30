@@ -13,6 +13,7 @@ import { AppState } from 'react-native';
 import { getPlayPref, playPrefsReady, setPlayPref, type LastSession } from '../lib/play-prefs';
 import { clockAt, initialClock, reconcileClock, resetClock, seekClock, type ClockState } from '../lib/lyrics-sync';
 import { getPref } from '../lib/prefs';
+import { audioCache } from '../lib/audio-cache';
 import { catalog, type CatalogTrack } from '../lib/catalog';
 import { filterHidden, isTrackHidden, looksExplicit } from '../lib/content-filter';
 import { downloads } from '../lib/downloads';
@@ -21,7 +22,7 @@ import { addLockScreenActionListener, setLockScreenButtons, type LockScreenActio
 import { isLocalTrack, localMusic, toFileUri, UNKNOWN_ALBUM } from '../lib/local-music';
 import { supabase } from '../lib/supabase';
 import { usage } from '../lib/usage';
-import { zoyra } from '../lib/zoyra-api';
+import { isZoyraId, zoyra } from '../lib/zoyra-api';
 import { useAuth } from './auth';
 import { useLibrary } from './library';
 
@@ -325,11 +326,14 @@ const queuedLocal = new Set<string>();
 
 /** Device file for local tracks, downloaded file when available (works offline), stream otherwise. */
 const sourceFor = (t: CatalogTrack) => {
-  const local = isLocalTrack(t) ? deviceUri(t) : downloads.localUri(t.id);
+  // Device file, else a download, else the playback cache (songs played before), else stream.
+  const local = isLocalTrack(t) ? deviceUri(t) : (downloads.localUri(t.id) ?? audioCache.uriFor(t.id));
   if (local) queuedLocal.add(t.id);
   else queuedLocal.delete(t.id);
-  // Non-Audius items (LibriVox chapters) carry their own public stream URL.
-  return { uri: local ?? t.streamUrl ?? catalog.streamUrl(t.id) };
+  // Zoyra songs: always build the URL from the current API host/key. A `streamUrl` saved in play history or a cached
+  // list can be stale (old host, rotated key) and made Recent songs fail or skip. Other items (LibriVox chapters) carry
+  // their own public stream URL.
+  return { uri: local ?? (isZoyraId(t.id) ? catalog.streamUrl(t.id) : (t.streamUrl ?? catalog.streamUrl(t.id))) };
 };
 
 /** Can this track play without a network connection? */
@@ -487,13 +491,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const t = queueRef.current.find((q) => q.id === s.trackId);
     if (!t || seconds < 10) return; // skip accidental taps
     if (isLocalTrack(t)) return; // device files stay on the device: no server writes
+    void audioCache.cache(t); // listened for 10 s+: keep it on the device so playing it again is instant
     if (t.id.startsWith('librivox:')) return; // audiobook chapters aren't songs: keep them out of play history
     const { data } = await supabase.auth.getSession();
     if (!data.session) return;
     await supabase.from('play_history').insert({
       user_id: data.session.user.id,
       track_id: t.id,
-      track: t,
+      track: isZoyraId(t.id) ? { ...t, streamUrl: undefined } : t, // the URL embeds the API host/key: rebuilt at play time
       context,
       seconds_listened: Math.min(seconds, Math.ceil(t.duration)),
     });
@@ -615,6 +620,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const err = (s as { error?: { message?: string } | string | null }).error;
       if (err) {
         const t = queueRef.current[s.currentIndex];
+        // A cached copy that won't play (corrupt / cleared by the OS): forget it so the next play streams instead.
+        if (t && audioCache.has(t.id)) audioCache.drop(t.id);
         if (t && isLocalTrack(t) && localFailNotified.current !== t.id) {
           localFailNotified.current = t.id;
           showNotice(LOCAL_PLAY_FAILED);
