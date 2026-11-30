@@ -16,7 +16,7 @@ COPY services/newpipe/src ./src
 RUN gradle --no-daemon -q installDist
 
 # --- runtime: Python gateway + Java runtime + ffmpeg ---
-FROM python:3.12-slim
+FROM python:3.12-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /srv
 # openjdk: runs the NewPipe service. ffmpeg: /api/download converts the stream to a real .mp3.
