@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
-import { APPLE, AppleTitle, Chip, Cover, EmptyState, Glass, Gradient, Icon, IconButton, Row, Screen, Shelf, ShelfCard, ShelfHeader, Sticker, T, Tap, go, useAsync, IconBadge } from '../../components';
+import { APPLE, AppleTitle, Chip, Cover, EmptyState, Glass, Gradient, Icon, IconButton, Row, Screen, Shelf, ShelfCard, ShelfHeader, Sticker, T, Tap, go, useAsync, IconBadge, useContentWidth } from '../../components';
 import type { IconName, NavTarget } from '../../components';
 import type { Artwork } from '../../lib/catalog';
 import { usePref } from '../../lib/prefs';
@@ -63,7 +63,7 @@ export default function Library() {
   const [alpha, setAlpha] = useState(false);
   // Grid (3 small covers across) or compact list; remembered on this device.
   const [view, setView] = usePref<'grid' | 'list'>('library.view', 'grid');
-  const { width: winW } = useWindowDimensions();
+  const { width: winW } = useContentWidth();
   const inner = winW - APPLE.side * 2;
   const tileW = Math.floor((inner - 10) / 2); // quick tiles: 2 across
   const gridW = Math.floor((inner - 10 * 2) / 3); // collection grid: 3 across

@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ScrollView, View, useWindowDimensions } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Art, Cover, EmptyState, ErrorState, Icon, IconButton, Loading, MiniPlayer, Screen, SectionHeader, T, Tap, TrackItem, artFor, useAsync } from '../components';
+import { Art, Cover, EmptyState, ErrorState, Icon, IconButton, Loading, MiniPlayer, Screen, SectionHeader, T, Tap, TrackItem, artFor, useAsync, useContentWidth } from '../components';
 import { catalog, formatCount, type CatalogTrack, type Collection } from '../lib/catalog';
 import { useContentFilter } from '../lib/content-filter';
 import { colors, layout, withAlpha } from '../theme/tokens';
@@ -15,7 +15,7 @@ const time = (t: CatalogTrack) => (t.releaseDate ? Date.parse(t.releaseDate) || 
 
 export default function Genre() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width } = useContentWidth();
   const params = useLocalSearchParams<{ name?: string }>();
   const name = (typeof params.name === 'string' && params.name) || 'Electronic';
   const [tab, setTab] = useState<Tab>('Popular');

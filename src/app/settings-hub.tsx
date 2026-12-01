@@ -77,6 +77,7 @@ const GROUPS: { title: string; rows: Item[] }[] = [
     title: 'SUPPORT',
     rows: [
       { title: 'Help center', subtitle: 'Answers and contact', icon: 'info', href: '/help' },
+      { title: 'Report a problem', subtitle: 'Send a bug or screenshot', icon: 'send', href: '/report-problem' },
       { title: 'About', subtitle: 'Version, terms, licenses', icon: 'info', href: '/about' },
     ],
   },

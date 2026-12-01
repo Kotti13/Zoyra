@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Image } from 'expo-image';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import {
   Button,
@@ -23,6 +23,7 @@ import {
   useDebounced,
   useRefreshGroup,
   useRefreshWith,
+  useContentWidth,
 } from '../components';
 import { ServiceNotConfiguredError } from '../lib/concerts';
 import { VideoRow, VideoThumb } from '../lib/video-ui';
@@ -67,7 +68,7 @@ function loaderFor(c: Category, q: string): ((token?: string) => Promise<YouTube
  * (YouTube API Services Terms): the video stays visible, playback is foreground-only, YouTube serves its ads.
  */
 export default function Videos() {
-  const { width } = useWindowDimensions();
+  const { width } = useContentWidth();
   const { user } = useAuth();
   const me = user?.id;
   const [draft, setDraft] = useState('');

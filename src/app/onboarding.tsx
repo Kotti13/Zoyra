@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 
-import { Button, LinkText, Row, Screen, T } from '../components';
+import { Button, LinkText, Row, Screen, T, useContentWidth } from '../components';
 import { CategoryTile } from '../components/CategoryTile';
 import { GENRES } from '../lib/catalog';
 import { permissionsPending } from '../lib/permissions';
@@ -31,7 +31,7 @@ const genres: Genre[] = [
 
 export default function Onboarding() {
   const { settings, updateSettings } = useAuth();
-  const { width: winW } = useWindowDimensions();
+  const { width: winW } = useContentWidth();
   const tileW = Math.floor((winW - 32 - 20) / 3); // three across
   // Re-entering onboarding: preselect the first tile for each saved catalogue genre.
   const [selected, setSelected] = useState<string[]>(() => {

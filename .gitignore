@@ -47,3 +47,8 @@ yarn-error.*
 # Never commit the FCM *service account* key (the private one uploaded to EAS):
 *firebase-adminsdk*.json
 *service-account*.json
+
+# Downloaded build artifacts (IPA/APK)
+builds/
+*.ipa
+*.apk
