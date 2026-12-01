@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 
-import { Button, Cover, Gradient, Icon, LinkText, Row, Screen, SectionHeader, Segmented, T, Tap, useAsync } from '../components';
+import { Button, Cover, Gradient, Icon, LinkText, Row, Screen, SectionHeader, Segmented, T, Tap, useAsync, useContentWidth } from '../components';
 import { LANGUAGES, languageTopSongArt } from '../lib/onboarding-picks';
 import { permissionsPending } from '../lib/permissions';
 import { useAuth, type Settings } from '../state/auth';
@@ -59,7 +59,7 @@ function LanguageTile({ language, on, width, onPress }: { language: string; on: 
 }
 
 export default function Languages() {
-  const { width: winW } = useWindowDimensions();
+  const { width: winW } = useContentWidth();
   const tileW = Math.floor((winW - 32 - 12) / 2);
   const { settings, updateSettings } = useAuth();
   const [selected, setSelected] = useState<Set<string>>(() => new Set(settings?.languages ?? []));

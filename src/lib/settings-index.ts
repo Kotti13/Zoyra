@@ -227,6 +227,7 @@ const SCREENS: Screen[] = [
   { section: 'Plans', route: '/plans', icon: 'star', keywords: ['premium', 'subscription', 'upgrade', 'plan', 'student'], rows: [] },
   { section: 'Billing', route: '/billing', icon: 'star', keywords: ['billing', 'payment', 'purchases', 'receipts'], rows: [] },
   { section: 'Help center', route: '/help', icon: 'info', keywords: ['help', 'support', 'faq', 'contact'], rows: [] },
+  { section: 'Report a problem', route: '/report-problem', icon: 'send', keywords: ['report', 'bug', 'problem', 'issue', 'feedback', 'screenshot', 'idea'], rows: [] },
   { section: 'About', route: '/about', icon: 'info', keywords: ['about', 'version', 'terms', 'licenses'], rows: [] },
 ];
 

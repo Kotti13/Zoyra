@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 
-import { Cover, EmptyState, ErrorState, Icon, IconButton, Loading, Row, Screen, T, Tap, useDebounced, IconBadge } from '../components';
+import { Cover, EmptyState, ErrorState, Icon, IconButton, Loading, Row, Screen, T, Tap, useDebounced, IconBadge, useContentWidth } from '../components';
 import { PhotoViewer, type ViewerPhoto } from '../components/PhotoViewer';
 import type { CatalogTrack } from '../lib/catalog';
 import { chatPeerParams, formatMs, useChatMediaUrl } from '../lib/chat';
@@ -266,7 +266,7 @@ type Result = { key: string; filter: Filter; hits: ChatSearchHit[]; people: Pers
 export default function ChatSearch() {
   const { user } = useAuth();
   const me = user?.id;
-  const { width } = useWindowDimensions();
+  const { width } = useContentWidth();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [focused, setFocused] = useState(true);

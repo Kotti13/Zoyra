@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, KeyboardAvoidingView, PanResponder, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePref } from '../lib/prefs';
@@ -71,6 +71,16 @@ export const TAB_CHROME_HEIGHT = 158;
 /** Root of every screen: dark bg, decorative backdrop, safe-area aware padded column. */
 /** Widest the main column of a screen gets (dp); phones are narrower, so this only affects tablets and foldables. */
 const CONTENT_MAX_WIDTH = 640;
+
+/**
+ * Width of the screen's content column: the window width on phones, capped at the same maximum `Screen` uses on
+ * tablets, foldables and landscape. Size tiles, heroes and grids from this (not `useWindowDimensions().width`),
+ * or they overflow the centred column on an iPad.
+ */
+export function useContentWidth(): { width: number } {
+  const { width } = useWindowDimensions();
+  return { width: Math.min(width, CONTENT_MAX_WIDTH) };
+}
 
 export function Screen({ children, backdrop = {}, bg = colors.bg, underlay, scroll = true, gap = 24, top = 12, bottom = 24, footer, contentStyle, tabbed, stagger = true, swipeDown = false, refreshControl, onRefresh, refreshing, defer = true, footerInset = true }: ScreenProps) {
   const insets = useSafeAreaInsets();

@@ -1,10 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { BufferingNotice } from '../lib/buffering';
-import { EmptyState, Cover, Icon, IconButton, Row, Screen, ScreenHeader, T, Tap, Toast, ToggleBurst, useAsync } from '../components';
+import { EmptyState, Cover, Icon, IconButton, Row, Screen, ScreenHeader, T, Tap, Toast, ToggleBurst, useAsync, useContentWidth } from '../components';
 import { GlowBackdrop } from '../components/art-fx';
 import { LiveSeekBar, TransportControls } from '../components/PlayerControls';
 import type { IconName } from '../components';
@@ -57,7 +57,7 @@ function LiveLyricLine({ track }: { track: CatalogTrack }) {
  * no blur effect, so it renders the same on every phone). The cover stays still, paused or playing.
  */
 function ArtBlend({ track }: { track: CatalogTrack }) {
-  const { width } = useWindowDimensions();
+  const { width } = useContentWidth();
   const h = Math.round(width * 1.2);
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: h, overflow: 'hidden' }}>
@@ -93,7 +93,7 @@ export default function Player() {
   const { isLiked, toggleLike } = useLibrary();
   const { settings } = useAuth();
   const sleepLabel = useSleepLabel(sleep);
-  const { width } = useWindowDimensions();
+  const { width } = useContentWidth();
   const [note, setNote] = useState<string | null>(null);
   const [videoBusy, setVideoBusy] = useState(false);
   const trackId = track?.id ?? '';

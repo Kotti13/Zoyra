@@ -1,8 +1,8 @@
 import { router, type Href } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { View, useWindowDimensions } from 'react-native';
+import { View } from 'react-native';
 
-import { Art, Cover, EmptyState, ErrorState, Glass, Gradient, Icon, IconButton, Loading, Row, Screen, Sticker, T, Tap, Toast, useAsync, SignInBanner, useFocusEffectAfterTransition, AppleTitle, Shelf, ShelfCard, ShelfHeader as H2, AppleTrackList, APPLE, IconBadge } from '../../components';
+import { Art, Cover, EmptyState, ErrorState, Glass, Gradient, Icon, IconButton, Loading, Row, Screen, Sticker, T, Tap, Toast, useAsync, SignInBanner, useFocusEffectAfterTransition, AppleTitle, Shelf, ShelfCard, ShelfHeader as H2, AppleTrackList, APPLE, IconBadge, useContentWidth } from '../../components';
 import { audioCache } from '../../lib/audio-cache';
 import { loadHub } from '../../lib/live';
 import { useConnection } from '../../lib/network';
@@ -247,7 +247,7 @@ export default function Home() {
   // Stable actions only: Home no longer re-renders on every play / pause / buffering change.
   const { playTracks, playTrack } = usePlayerActions();
   const { filter: hideFilter } = useContentFilter();
-  const { width: winW } = useWindowDimensions();
+  const { width: winW } = useContentWidth();
   const heroW = winW - APPLE.side * 2;
   const { note, show } = useNote();
   const uid = user?.id;

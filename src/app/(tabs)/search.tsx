@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'expo-camera';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Linking, Modal, StyleSheet, TextInput, View, useWindowDimensions } from 'react-native';
+import { Linking, Modal, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -29,6 +29,7 @@ import {
   useAsync,
   useDebounced,
   IconBadge,
+  useContentWidth,
 } from '../../components';
 import type { IconName } from '../../components';
 import { MOOD_MAP, catalog, formatCount, type Artist, type CatalogTrack, type Collection } from '../../lib/catalog';
@@ -389,7 +390,7 @@ export default function Search() {
   // LRCLIB (our lyrics source) only indexes titles/artists, not lyric text; searching inside lyrics needs a licensed lyrics search API.
   const unsupported = filter === 'Lyrics' ? 'Searching by a line of lyrics needs a lyrics search service (such as Musixmatch) that Zoyra is not connected to. Search by song title or artist instead.' : null;
   const filtersOn = searchFilters.isActive(f);
-  const { width: winW } = useWindowDimensions();
+  const { width: winW } = useContentWidth();
   const tileW = Math.floor((winW - APPLE.side * 2 - APPLE.gap) / 2);
   // Suggestions: your recent searches that match first (instant), then YouTube's, no duplicates.
   const typing = !!query.trim() && query.trim() !== committed;
